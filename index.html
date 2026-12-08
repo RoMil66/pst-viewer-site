@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PST Viewer — Outlook .pst und .ost Dateien öffnen auf dem Mac</title>
+    <meta name="description" content="PST Viewer öffnet Outlook .pst und .ost Dateien direkt auf dem Mac — mit Ordnerstruktur, Suche und echtem HTML-Rendering. Ohne Outlook, ohne Abo, ohne Cloud.">
+    <style>
+        :root {
+            --bg: #fbfbfd; --bg-alt: #f5f5f7; --text: #1d1d1f; --text2: #6e6e73;
+            --accent: #0071e3; --accent-hover: #0077ed; --green: #30d158;
+            --card-bg: #fff; --card-border: #e8e8ed;
+            --hero-gradient: linear-gradient(180deg, #f5f5f7 0%, #fbfbfd 100%);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #000; --bg-alt: #1c1c1e; --text: #f5f5f7; --text2: #98989d;
+                --accent: #0a84ff; --accent-hover: #409cff;
+                --card-bg: #1c1c1e; --card-border: #38383a;
+                --hero-gradient: linear-gradient(180deg, #1c1c1e 0%, #000 100%);
+            }
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+            line-height: 1.5; color: var(--text); background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(251,251,253,0.72);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--card-border); padding: 0 20px;
+        }
+        @media (prefers-color-scheme: dark) { nav { background: rgba(0,0,0,0.72); } }
+        .nav-inner {
+            max-width: 980px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between; height: 48px;
+        }
+        .nav-brand { font-size: 18px; font-weight: 700; color: var(--text); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a {
+            font-size: 13px; color: var(--text2); text-decoration: none;
+            margin-left: 24px; transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .hero { background: var(--hero-gradient); text-align: center; padding: 80px 20px 60px; }
+        .hero-icon {
+            width: 128px; height: 128px; border-radius: 28px;
+            /* Same deep blue as the app icon (generate_icon.swift). */
+            background: linear-gradient(135deg, #1a4db3 0%, #0d2673 100%);
+            margin: 0 auto 24px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 30px rgba(26,77,179,0.35);
+        }
+        .hero-icon svg { width: 66px; height: 66px; fill: #fff; }
+        .hero h1 {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            font-size: 48px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 12px;
+        }
+        .hero .tagline { font-size: 21px; color: var(--text2); max-width: 620px; margin: 0 auto 32px; }
+        .hero .cta, .cta-bottom .cta {
+            display: inline-block; background: var(--accent); color: #fff;
+            padding: 14px 32px; border-radius: 12px;
+            font-size: 17px; font-weight: 600; text-decoration: none; transition: background 0.2s;
+        }
+        .hero .cta:hover, .cta-bottom .cta:hover { background: var(--accent-hover); }
+        .hero .cta-soon, .cta-bottom .cta-soon, .hero .cta-soon:hover, .cta-bottom .cta-soon:hover { cursor: default; opacity: .85; background: var(--accent); }
+        .hero .price { font-size: 14px; color: var(--text2); margin-top: 12px; }
+        .screenshot-section { text-align: center; padding: 40px 20px 80px; background: var(--bg); }
+        .screenshot-container {
+            max-width: 900px; margin: 0 auto; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        @media (prefers-color-scheme: dark) { .screenshot-container { box-shadow: 0 20px 60px rgba(0,0,0,0.5); } }
+        .screenshot-container img { width: 100%; display: block; }
+        .screenshot-tabs { display: flex; justify-content: center; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+        .screenshot-tabs button {
+            background: var(--bg-alt); border: 1px solid var(--card-border);
+            color: var(--text2); padding: 8px 16px; border-radius: 8px;
+            font-size: 13px; cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .screenshot-tabs button:hover, .screenshot-tabs button.active {
+            background: var(--accent); color: #fff; border-color: var(--accent);
+        }
+        .features { padding: 80px 20px; background: var(--bg-alt); }
+        .features-inner { max-width: 980px; margin: 0 auto; }
+        .features h2 {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            font-size: 36px; font-weight: 700; text-align: center; margin-bottom: 48px;
+        }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .feature-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 28px; transition: transform 0.2s;
+        }
+        .feature-card:hover { transform: translateY(-2px); }
+        .feature-icon { font-size: 32px; margin-bottom: 12px; }
+        .feature-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+        .feature-card p { font-size: 14px; color: var(--text2); line-height: 1.5; }
+        /* No chip background/padding on purpose: these tokens are followed by commas and
+           periods in running text, and a padded chip renders as a visible gap before the
+           punctuation ("from: , to: and subject: ."). Monospace alone is enough here. */
+        .feature-card code {
+            font-family: "SF Mono", Menlo, monospace; font-size: 13px;
+            color: var(--text); background: none; padding: 0;
+        }
+        .privacy-section { padding: 80px 20px; background: var(--bg); text-align: center; }
+        .privacy-section h2 {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            font-size: 36px; font-weight: 700; margin-bottom: 16px;
+        }
+        .privacy-section .subtitle { font-size: 18px; color: var(--text2); max-width: 620px; margin: 0 auto 40px; }
+        .privacy-badges { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
+        .privacy-badge { text-align: center; width: 150px; }
+        .privacy-badge .icon { font-size: 40px; margin-bottom: 8px; }
+        .privacy-badge .label { font-size: 14px; font-weight: 600; }
+        .privacy-badge .desc { font-size: 12px; color: var(--text2); margin-top: 4px; }
+        .requirements { padding: 60px 20px; background: var(--bg-alt); }
+        .requirements-inner { max-width: 640px; margin: 0 auto; text-align: center; }
+        .requirements h2 { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+        .req-list { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+        .req-item { text-align: center; }
+        .req-item .val { font-size: 20px; font-weight: 700; }
+        .req-item .lbl { font-size: 13px; color: var(--text2); margin-top: 4px; }
+        .cta-bottom { padding: 80px 20px; background: var(--bg); text-align: center; }
+        .cta-bottom h2 {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            font-size: 36px; font-weight: 700; margin-bottom: 12px;
+        }
+        .cta-bottom .sub { font-size: 18px; color: var(--text2); margin-bottom: 32px; }
+        footer {
+            padding: 40px 20px; border-top: 1px solid var(--card-border);
+            text-align: center; font-size: 13px; color: var(--text2);
+        }
+        /* Only the link row gets the wide spacing. Applying it to every footer anchor also
+           spaced out the inline link inside the sibling-app sentence, which then read as
+           "... gibt es   MSG Viewer  ." with the period pushed away from the word. */
+        footer .links a { margin: 0 12px; }
+        footer a { color: var(--text2); text-decoration: none; }
+        footer a:hover { color: var(--text); }
+        footer .sibling a { color: var(--accent); }
+        footer .copy { margin-top: 12px; }
+        footer .sibling { margin-top: 16px; font-size: 12px; }
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 32px; }
+            .hero .tagline { font-size: 17px; }
+            .features h2, .privacy-section h2, .cta-bottom h2 { font-size: 28px; }
+            .nav-links a { margin-left: 14px; }
+        }
+        .lang-toggle {
+            background: var(--bg-alt); border: 1px solid var(--card-border);
+            color: var(--text2); padding: 4px 10px; border-radius: 6px;
+            font-size: 12px; cursor: pointer; font-family: inherit;
+            margin-left: 16px; transition: all 0.2s;
+        }
+        .lang-toggle:hover { color: var(--text); border-color: var(--text2); }
+        /* Both language variants sit in the markup; JS marks exactly one active.
+           Hiding the *inactive* ones (rather than showing the active one) means every
+           element keeps whatever `display` its own class rules give it — `flex` for the
+           badge row, `grid` for the feature cards, `inline-block` for the buttons. The
+           inverse ruined that: `display: revert` falls back to the browser default, not to
+           the class rule, and a rule like `.hero .cta` outranks a bare attribute selector
+           and showed both languages' buttons side by side.
+           `!important` so no future class rule can outrank the language gate.
+           Before the script runs nothing is active, so both languages stay hidden rather
+           than flashing twice. */
+        [data-lang]:not(.active-lang) { display: none !important; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-inner">
+        <a href="#" class="nav-brand">PST Viewer</a>
+        <div class="nav-links">
+            <a href="#features" data-lang="de">Funktionen</a>
+            <a href="#features" data-lang="en">Features</a>
+            <a href="#privacy" data-lang="de">Datenschutz</a>
+            <a href="#privacy" data-lang="en">Privacy</a>
+            <a href="support.html">Support</a>
+            <button class="lang-toggle" onclick="toggleLang()" id="lang-btn">EN</button>
+        </div>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-icon">
+        <!-- Folder with a mail inside: a .pst is a mail archive, not a single message. -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2zm10 6v1.2l-6 3.6-6-3.6V10h12zm-12 3.5 6 3.6 6-3.6V18H8v-4.5z"/>
+        </svg>
+    </div>
+    <h1>PST Viewer</h1>
+    <p class="tagline" data-lang="de">Outlook-Archive öffnen auf dem Mac — <strong>.pst und .ost</strong>, mit Ordnerstruktur, Suche und HTML-Mails wie in Outlook. Ohne Outlook, ohne Abo, ohne Cloud.</p>
+    <p class="tagline" data-lang="en">Open Outlook archives on your Mac — <strong>.pst and .ost</strong>, with folder structure, search, and HTML mail rendered like Outlook. No Outlook, no subscription, no cloud.</p>
+    <!-- Sobald die App eine App-Store-ID hat: wieder <a class="cta" href="https://apps.apple.com/app/pst-viewer/id…">Kostenlos testen</a> -->
+    <span class="cta cta-soon" data-lang="de">Bald im Mac App Store</span>
+    <span class="cta cta-soon" data-lang="en">Coming soon to the Mac App Store</span>
+    <p class="price" data-lang="de">5 Tage kostenlos · danach 4,90 € einmalig · macOS 13 Ventura oder neuer</p>
+    <p class="price" data-lang="en">5 days free · then €4.90 once · macOS 13 Ventura or later</p>
+</section>
+
+<section class="screenshot-section" id="screenshot">
+    <div class="screenshot-container">
+        <img id="screenshot-img" src="screenshots/Screenshot-1.png" alt="PST Viewer" loading="lazy">
+    </div>
+    <div class="screenshot-tabs" id="tabs-de" data-lang="de">
+        <button class="active" onclick="switchScreenshot(1, this)">HTML-Mails</button>
+        <button onclick="switchScreenshot(2, this)">Übersicht</button>
+        <button onclick="switchScreenshot(3, this)">Anhänge</button>
+        <button onclick="switchScreenshot(4, this)">Newsletter</button>
+    </div>
+    <div class="screenshot-tabs" id="tabs-en" data-lang="en">
+        <button class="active" onclick="switchScreenshot(1, this)">HTML mail</button>
+        <button onclick="switchScreenshot(2, this)">Overview</button>
+        <button onclick="switchScreenshot(3, this)">Attachments</button>
+        <button onclick="switchScreenshot(4, this)">Newsletter</button>
+    </div>
+</section>
+
+<section class="features" id="features">
+    <div class="features-inner">
+        <h2 data-lang="de">Ein ganzes Postfach, offline geöffnet.</h2>
+        <h2 data-lang="en">A whole mailbox, opened offline.</h2>
+
+        <div class="feature-grid" data-lang="de">
+            <div class="feature-card">
+                <div class="feature-icon">📂</div>
+                <h3>Ordnerstruktur wie in Outlook</h3>
+                <p>Posteingang, Gesendete Elemente, Archiv, Unterordner — die komplette Hierarchie Ihres .pst Archivs, in drei Spalten navigierbar.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <h3>HTML-Mails richtig gerendert</h3>
+                <p>Newsletter, Tabellen, Farben, Schriften und eingebettete Bilder — dargestellt wie in Outlook. Auf Wunsch per Klick auf reinen Text umschaltbar.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Ordnerübergreifende Suche</h3>
+                <p>Volltextsuche über das ganze Archiv, direkt in der Nachrichtenliste. Gezielt filtern mit <code>von:</code>, <code>an:</code> und <code>betreff:</code>.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📎</div>
+                <h3>Anhänge speichern</h3>
+                <p>Alle Anhänge einer Nachricht auf einen Blick — einzeln speichern oder alle auf einmal.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>Export &amp; Drucken</h3>
+                <p>Nachrichten als Text, PDF oder als Outlook-Datei (.msg) exportieren. Drucken direkt aus der App mit ⌘P.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🗂️</div>
+                <h3>Mehrere Archive gleichzeitig</h3>
+                <p>Mehrere .pst Dateien parallel geöffnet, jede mit eigener Ordnerstruktur in der Seitenleiste.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🕰️</div>
+                <h3>.pst <em>und</em> .ost</h3>
+                <p>Auch der Offline-Cache von Outlook (<code>.ost</code>) lässt sich direkt öffnen — kein Umweg über einen Export. Dazu das moderne Unicode-Format ab Outlook 2003 und die alten ANSI-Archive von Outlook 97–2002.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌗</div>
+                <h3>Dark Mode, Deutsch &amp; Englisch</h3>
+                <p>Hell oder dunkel, Deutsch oder Englisch — beides direkt in der App umschaltbar, ohne Neustart. Textgröße mit ⌘+ und ⌘−.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡️</div>
+                <h3>Kein Outlook nötig</h3>
+                <p>Eigener .pst Parser, keine Microsoft-Software, kein Import, keine Konvertierung. Datei öffnen und lesen.</p>
+            </div>
+        </div>
+
+        <div class="feature-grid" data-lang="en">
+            <div class="feature-card">
+                <div class="feature-icon">📂</div>
+                <h3>Folder structure like Outlook</h3>
+                <p>Inbox, Sent Items, Archive, subfolders — the complete hierarchy of your .pst archive, navigable in three columns.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <h3>HTML mail rendered properly</h3>
+                <p>Newsletters, tables, colors, fonts and embedded images — displayed like Outlook does. Switch to plain text with one click whenever you prefer.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Search across folders</h3>
+                <p>Full-text search over the entire archive, right in the message list. Narrow it down with <code>from:</code>, <code>to:</code> and <code>subject:</code>.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📎</div>
+                <h3>Save attachments</h3>
+                <p>Every attachment of a message at a glance — save them one by one or all at once.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>Export &amp; print</h3>
+                <p>Export messages as text, PDF, or as an Outlook message file (.msg). Print straight from the app with ⌘P.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🗂️</div>
+                <h3>Several archives at once</h3>
+                <p>Keep multiple .pst files open side by side, each with its own folder tree in the sidebar.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🕰️</div>
+                <h3>.pst <em>and</em> .ost</h3>
+                <p>Outlook's offline cache (<code>.ost</code>) opens directly too — no export step in between. Plus the modern Unicode format from Outlook 2003 on and the old ANSI archives from Outlook 97–2002.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌗</div>
+                <h3>Dark mode, English &amp; German</h3>
+                <p>Light or dark, English or German — both switchable inside the app, no restart. Text size with ⌘+ and ⌘−.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡️</div>
+                <h3>No Outlook required</h3>
+                <p>Its own .pst parser — no Microsoft software, no import, no conversion. Open the file and read it.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="privacy-section" id="privacy">
+    <h2 data-lang="de">Offline. Auch bei HTML-Mails.</h2>
+    <h2 data-lang="en">Offline. Even for HTML mail.</h2>
+    <p class="subtitle" data-lang="de">PST Viewer stellt keine Verbindung ins Internet her. Externe Bilder und Tracking-Pixel in HTML-Mails werden blockiert — angezeigt wird nur, was in Ihrem Archiv steckt. Keine Analyse, kein Tracking, keine Cloud.</p>
+    <p class="subtitle" data-lang="en">PST Viewer makes no connection to the internet. Remote images and tracking pixels in HTML mail are blocked — you only ever see what is inside your own archive. No analytics, no tracking, no cloud.</p>
+
+    <div class="privacy-badges" data-lang="de">
+        <div class="privacy-badge">
+            <div class="icon">🔒</div>
+            <div class="label">Kein Netzwerk</div>
+            <div class="desc">Keine Server, keine API-Aufrufe</div>
+        </div>
+        <div class="privacy-badge">
+            <div class="icon">🛰️</div>
+            <div class="label">Keine Tracking-Pixel</div>
+            <div class="desc">Externe Inhalte werden blockiert</div>
+        </div>
+        <div class="privacy-badge">
+            <div class="icon">🚫</div>
+            <div class="label">Kein Tracking</div>
+            <div class="desc">Keine Analyse-SDKs, keine Cookies</div>
+        </div>
+        <div class="privacy-badge">
+            <div class="icon">🛡️</div>
+            <div class="label">App Sandbox</div>
+            <div class="desc">Läuft isoliert in der macOS Sandbox</div>
+        </div>
+    </div>
+    <div class="privacy-badges" data-lang="en">
+        <div class="privacy-badge">
+            <div class="icon">🔒</div>
+            <div class="label">No network</div>
+            <div class="desc">No servers, no API calls</div>
+        </div>
+        <div class="privacy-badge">
+            <div class="icon">🛰️</div>
+            <div class="label">No tracking pixels</div>
+            <div class="desc">Remote content is blocked</div>
+        </div>
+        <div class="privacy-badge">
+            <div class="icon">🚫</div>
+            <div class="label">No tracking</div>
+            <div class="desc">No analytics SDKs, no cookies</div>
+        </div>
+        <div class="privacy-badge">
+            <div class="icon">🛡️</div>
+            <div class="label">App Sandbox</div>
+            <div class="desc">Runs isolated in the macOS sandbox</div>
+        </div>
+    </div>
+</section>
+
+<section class="requirements">
+    <div class="requirements-inner">
+        <h2 data-lang="de">Systemanforderungen</h2>
+        <h2 data-lang="en">System Requirements</h2>
+        <div class="req-list">
+            <div class="req-item">
+                <div class="val">macOS 13+</div>
+                <div class="lbl" data-lang="de">Ventura oder neuer</div>
+                <div class="lbl" data-lang="en">Ventura or later</div>
+            </div>
+            <div class="req-item">
+                <div class="val">Apple Silicon &amp; Intel</div>
+                <div class="lbl">Universal Binary</div>
+            </div>
+            <div class="req-item">
+                <div class="val">&lt; 10 MB</div>
+                <div class="lbl" data-lang="de">App-Größe</div>
+                <div class="lbl" data-lang="en">App size</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-bottom">
+    <h2 data-lang="de">Jetzt .pst und .ost öffnen.</h2>
+    <h2 data-lang="en">Open .pst and .ost now.</h2>
+    <p class="sub" data-lang="de">Kein Outlook. Kein Abo. 5 Tage kostenlos testen.</p>
+    <p class="sub" data-lang="en">No Outlook. No subscription. Try free for 5 days.</p>
+    <!-- Sobald die App eine App-Store-ID hat: wieder <a class="cta" href="https://apps.apple.com/app/pst-viewer/id…">Kostenlos testen</a> -->
+    <span class="cta cta-soon" data-lang="de">Bald im Mac App Store</span>
+    <span class="cta cta-soon" data-lang="en">Coming soon to the Mac App Store</span>
+</section>
+
+<footer>
+    <div class="links">
+        <a href="privacy.html" data-lang="de">Datenschutz</a>
+        <a href="privacy.html" data-lang="en">Privacy Policy</a>
+        <a href="support.html">Support</a>
+        <a href="mailto:AppsByRoMil66@outlook.com" data-lang="de">Kontakt</a>
+        <a href="mailto:AppsByRoMil66@outlook.com" data-lang="en">Contact</a>
+    </div>
+    <div class="sibling" data-lang="de">Nur einzelne E-Mails statt eines ganzen Archivs? Dafür gibt es <a href="https://romil66.github.io/msg-viewer-site/">MSG Viewer</a>.</div>
+    <div class="sibling" data-lang="en">Just single emails instead of a whole archive? That's what <a href="https://romil66.github.io/msg-viewer-site/">MSG Viewer</a> is for.</div>
+    <div class="copy" data-lang="de">© 2026 Robert Milberger. Alle Rechte vorbehalten.</div>
+    <div class="copy" data-lang="en">© 2026 Robert Milberger. All rights reserved.</div>
+</footer>
+
+<script>
+var currentLang = 'de';
+
+var META = {
+    de: {
+        title: 'PST Viewer — Outlook .pst und .ost Dateien öffnen auf dem Mac',
+        desc: 'PST Viewer öffnet Outlook .pst und .ost Dateien direkt auf dem Mac — mit Ordnerstruktur, Suche und echtem HTML-Rendering. Ohne Outlook, ohne Abo, ohne Cloud.'
+    },
+    en: {
+        title: 'PST Viewer — Open Outlook .pst and .ost files on your Mac',
+        desc: 'PST Viewer opens Outlook .pst and .ost files directly on your Mac — folder structure, search, and real HTML rendering. No Outlook, no subscription, no cloud.'
+    }
+};
+
+function setLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('[data-lang]').forEach(function (el) {
+        el.classList.toggle('active-lang', el.getAttribute('data-lang') === lang);
+    });
+    document.getElementById('lang-btn').textContent = lang === 'de' ? 'EN' : 'DE';
+    document.documentElement.lang = lang;
+    document.title = META[lang].title;
+    document.querySelector('meta[name="description"]').content = META[lang].desc;
+}
+
+function toggleLang() {
+    setLang(currentLang === 'de' ? 'en' : 'de');
+}
+
+function switchScreenshot(num, btn) {
+    document.getElementById('screenshot-img').src = 'screenshots/Screenshot-' + num + '.png';
+    // Reset only the visible language's tab row, so the hidden one keeps a
+    // sensible active state when the language is switched.
+    btn.parentNode.querySelectorAll('button').forEach(function (b) {
+        b.classList.remove('active');
+    });
+    btn.classList.add('active');
+}
+
+(function () {
+    var browserLang = (navigator.language || 'de').toLowerCase();
+    setLang(browserLang.indexOf('de') === 0 ? 'de' : 'en');
+})();
+</script>
+
+</body>
+</html>
