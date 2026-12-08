@@ -204,19 +204,19 @@
 
 <section class="screenshot-section" id="screenshot">
     <div class="screenshot-container">
-        <img id="screenshot-img" src="screenshots/Screenshot-1.png" alt="PST Viewer" loading="lazy">
+        <img id="screenshot-img" src="screenshots/de/Screenshot-1.png" alt="PST Viewer" loading="lazy">
     </div>
     <div class="screenshot-tabs" id="tabs-de" data-lang="de">
         <button class="active" onclick="switchScreenshot(1, this)">HTML-Mails</button>
-        <button onclick="switchScreenshot(2, this)">Übersicht</button>
+        <button onclick="switchScreenshot(2, this)">Suche</button>
         <button onclick="switchScreenshot(3, this)">Anhänge</button>
-        <button onclick="switchScreenshot(4, this)">Newsletter</button>
+        <button onclick="switchScreenshot(4, this)">Heller Modus</button>
     </div>
     <div class="screenshot-tabs" id="tabs-en" data-lang="en">
         <button class="active" onclick="switchScreenshot(1, this)">HTML mail</button>
-        <button onclick="switchScreenshot(2, this)">Overview</button>
+        <button onclick="switchScreenshot(2, this)">Search</button>
         <button onclick="switchScreenshot(3, this)">Attachments</button>
-        <button onclick="switchScreenshot(4, this)">Newsletter</button>
+        <button onclick="switchScreenshot(4, this)">Light mode</button>
     </div>
 </section>
 
@@ -445,6 +445,15 @@ function setLang(lang) {
     document.documentElement.lang = lang;
     document.title = META[lang].title;
     document.querySelector('meta[name="description"]').content = META[lang].desc;
+    // Each language has its own screenshot set (German app vs. English app);
+    // show the one belonging to that language's active tab.
+    var active = document.querySelector('#tabs-' + lang + ' button.active');
+    var num = active ? Array.prototype.indexOf.call(active.parentNode.children, active) + 1 : 1;
+    showScreenshot(num);
+}
+
+function showScreenshot(num) {
+    document.getElementById('screenshot-img').src = 'screenshots/' + currentLang + '/Screenshot-' + num + '.png';
 }
 
 function toggleLang() {
@@ -452,7 +461,7 @@ function toggleLang() {
 }
 
 function switchScreenshot(num, btn) {
-    document.getElementById('screenshot-img').src = 'screenshots/Screenshot-' + num + '.png';
+    showScreenshot(num);
     // Reset only the visible language's tab row, so the hidden one keeps a
     // sensible active state when the language is switched.
     btn.parentNode.querySelectorAll('button').forEach(function (b) {
