@@ -57,6 +57,29 @@ nach Outlook-Einstellung („E-Mails zum Offlinebehalten") sind ältere Elemente
 Kopfzeile vorhanden, ohne Text und Anhänge — die kann auch PST &amp; OST Viewer nicht anzeigen, weil sie
 nicht in der Datei stehen.</p>
 
+<h3 id="ost-oder-pst">.ost oder .pst: Was ist der Unterschied, und muss ich exportieren?</h3>
+<p>Eine <code>.pst</code> ist eine <strong>Archivdatei</strong>, die Sie bewusst anlegen, etwa
+mit „Exportieren“ oder der Archivierung in Outlook. Sie ist in sich abgeschlossen, gehört zu
+keinem Konto und bleibt so, wie sie ist.</p>
+<p>Eine <code>.ost</code> ist die <strong>Offline-Kopie</strong> eines Exchange-, Microsoft-365-
+oder IMAP-Postfachs, die Outlook laufend mit dem Server abgleicht. Sie liegt unter Windows in
+<code>%LOCALAPPDATA%\Microsoft\Outlook\</code>. Outlook selbst kann eine fremde
+<code>.ost</code> nicht öffnen, PST &amp; OST Viewer schon. Lesen, Suchen und Exportieren
+funktionieren bei beiden gleich.</p>
+<p><strong>Unsere Empfehlung:</strong></p>
+<ul>
+    <li><strong>Schnell etwas nachsehen:</strong> die <code>.ost</code> direkt öffnen. Den
+    Export in Outlook, der bei großen Postfächern lange dauert, sparen Sie sich.</li>
+    <li><strong>Aufbewahren, weitergeben oder als Nachweis sichern:</strong> eine
+    <code>.pst</code> exportieren. Eine <code>.ost</code> enthält nur, was Outlook
+    synchronisiert hat (oft nur die letzten Monate, ältere Elemente teils nur als Kopfzeile), und
+    Outlook kann sie jederzeit neu aufbauen oder löschen.</li>
+    <li><strong>Vor dem Kopieren Outlook beenden.</strong> Solange Outlook läuft, ist die
+    <code>.ost</code> in Benutzung, und die Kopie ist womöglich nicht vollständig.</li>
+    <li>Fehlen ältere Mails, in Outlook in den Kontoeinstellungen den Regler
+    „E-Mails zum Offlinebehalten“ auf „Alle“ stellen, synchronisieren lassen und neu kopieren.</li>
+</ul>
+
 <h3>Was ist eine .pst Datei?</h3>
 <p>Eine <code>.pst</code>-Datei ist das Archivformat von Microsoft Outlook für Windows. Sie enthält ein komplettes Postfach — Ordner, Nachrichten, Anhänge — in einer einzigen Datei. Solche Dateien entstehen typischerweise beim Exportieren aus Outlook oder beim Archivieren alter E-Mails.</p>
 
@@ -127,6 +150,29 @@ file is already there.</p>
 <p>One limitation is inherent to it: an <code>.ost</code> is a cache. Depending on Outlook's
 "keep offline" setting, older items may exist as headers only, with no body or attachments —
 PST &amp; OST Viewer cannot show those either, because they are not in the file.</p>
+
+<h3 id="ost-or-pst">.ost or .pst: what is the difference, and do I need to export?</h3>
+<p>A <code>.pst</code> is an <strong>archive file</strong> you create on purpose, for example
+with Outlook's Export or archiving. It is self-contained, belongs to no account and stays as it
+is.</p>
+<p>An <code>.ost</code> is the <strong>offline copy</strong> of an Exchange, Microsoft 365 or IMAP
+mailbox that Outlook keeps in sync with the server. On Windows it lives in
+<code>%LOCALAPPDATA%\Microsoft\Outlook\</code>. Outlook itself cannot open someone else's
+<code>.ost</code>; PST &amp; OST Viewer can. Reading, searching and exporting work the same for
+both.</p>
+<p><strong>Our recommendation:</strong></p>
+<ul>
+    <li><strong>Need to look something up quickly:</strong> open the <code>.ost</code> directly.
+    You skip the Outlook export, which takes a long time for a large mailbox.</li>
+    <li><strong>Keeping, passing on or preserving as evidence:</strong> export a
+    <code>.pst</code>. An <code>.ost</code> only holds what Outlook has synced (often just the
+    last few months, older items sometimes as headers only), and Outlook may rebuild or delete it
+    at any time.</li>
+    <li><strong>Quit Outlook before copying.</strong> While Outlook runs the <code>.ost</code> is
+    in use, and the copy may be incomplete.</li>
+    <li>If older mail is missing, set the "Mail to keep offline" slider in Outlook's account
+    settings to "All", let it sync, and copy the file again.</li>
+</ul>
 
 <h3>What is a .pst file?</h3>
 <p>A <code>.pst</code> file is Microsoft Outlook for Windows' archive format. It holds an entire mailbox — folders, messages, attachments — in a single file. Such files are typically created when exporting from Outlook or archiving old email.</p>
